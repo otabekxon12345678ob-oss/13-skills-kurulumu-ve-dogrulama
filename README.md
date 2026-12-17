@@ -75,7 +75,7 @@ Haqiqiy ilova bo'lishi uchun BotFather'dan bot ochish, faylni HTTPS hostingga jo
 | `dibo-reklama/render.js` | Sahnani kadrma-kadr suratga olib, ovoz va musiqa bilan MP4 yasaydi (Playwright + ffmpeg) |
 | `dibo-reklama/musiqa.py` | Yengil bayramona fon musiqasini yasaydi (numpy) |
 
-Logo (`logo.jpg`), ovoz (`ovoz.mp3`) va tayyor video repozitoriyga qo'yilmagan. Qayta yasash uchun ularni `dibo-reklama/` papkasiga qo'ying, keyin:
+Tayyor video: `dibo-reklama/dibo-reklama.mp4`. Logo (`logo.jpg`) va ovoz (`ovoz.mp3`) ham shu papkada. Qayta yasash uchun:
 
 ```bash
 cd dibo-reklama
