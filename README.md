@@ -1,0 +1,1 @@
+# 13-skills-kurulumu-ve-dogrulama
