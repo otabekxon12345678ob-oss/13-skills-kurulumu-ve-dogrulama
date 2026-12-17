@@ -15,3 +15,10 @@ build/
 
 # Tizim fayllari
 .DS_Store
+
+# DIBO reklama: brend fayllari va yig'ilgan natijalar (egasining roziligisiz ochiq repoga qo'yilmaydi)
+dibo-reklama/logo.jpg
+dibo-reklama/ovoz.mp3
+dibo-reklama/musiqa.wav
+dibo-reklama/dibo-reklama.mp4
+dibo-reklama/preview/

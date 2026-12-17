@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>DIBO computers reklama</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#12032b;font-family:Inter,"DejaVu Sans",sans-serif}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;perspective:1800px;perspective-origin:540px 820px}
+#bg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 42%,#5a1aa8 0%,#3a0c7c 38%,#1d0543 72%,#0e0224 100%)}
+#rays{position:absolute;left:540px;top:900px;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,220,150,.10) 0deg 6deg,transparent 6deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 0 25%,transparent 62%);mask:radial-gradient(circle,#000 0 25%,transparent 62%)}
+canvas{position:absolute;inset:0}
+.obj{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+/* coin */
+#coin{width:640px;height:640px;margin:-320px 0 0 -320px}
+.disc{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
+.edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,#2a0866,#7b3fd6 45%,#e9d8ff 52%,#5b22b0 60%,#2a0866)}
+.face{position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 10px rgba(255,255,255,.85),inset 0 0 40px rgba(0,0,0,.35)}
+.face img{position:absolute;left:-4%;top:-4%;width:108%;height:108%}
+.shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 46%,transparent 58%);background-size:260% 100%;mix-blend-mode:screen}
+#shadow{position:absolute;width:560px;height:90px;margin-left:-280px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(6px)}
+/* products */
+.card{width:420px;height:440px;margin:-220px 0 0 -210px;border-radius:40px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.35);box-shadow:0 40px 80px rgba(10,0,30,.55),inset 0 2px 0 rgba(255,255,255,.4);display:grid;grid-template-rows:1fr auto;justify-items:center;padding:30px 20px 36px}
+.card svg{width:340px;height:280px;filter:drop-shadow(0 26px 22px rgba(0,0,0,.45))}
+.card b{color:#fff;font-size:44px;font-weight:800;letter-spacing:-.5px;text-align:center;line-height:1.05}
+/* discount badge */
+#badge{width:520px;height:520px;margin:-260px 0 0 -260px}
+#badge .edge{background:linear-gradient(90deg,#7a4a06,#e2a93a 45%,#fff2c2 52%,#c98a1a 60%,#7a4a06)}
+#badge .face{background:radial-gradient(circle at 35% 30%,#ffe9a6,#f4bd3e 45%,#c7861a 100%);display:grid;place-items:center;box-shadow:inset 0 0 0 14px rgba(255,255,255,.7),inset 0 -20px 50px rgba(120,60,0,.45)}
+#badge .face span{font-size:330px;font-weight:900;color:#fff;text-shadow:0 10px 0 #b0700f,0 22px 30px rgba(90,40,0,.5);line-height:1;margin-top:-20px}
+#badge .face small{position:absolute;bottom:92px;font-size:46px;font-weight:800;color:#5a2d00;letter-spacing:.5px}
+.gift{width:250px;height:250px;margin:-125px 0 0 -125px}
+/* captions */
+#cap{position:absolute;left:70px;right:70px;top:1560px;display:flex;justify-content:center}
+#cap p{background:rgba(14,2,36,.62);border:2px solid rgba(255,255,255,.14);border-radius:34px;padding:26px 38px;color:#fff;font-size:56px;font-weight:800;line-height:1.18;text-align:center;letter-spacing:-.6px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#cap span{opacity:.5}
+#cap span.on{opacity:1}
+#cap span.now{color:#ffd36b;opacity:1}
+#tag{position:absolute;left:0;right:0;top:1300px;text-align:center;color:#fff;font-size:76px;font-weight:900;letter-spacing:-1.5px;text-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0}
+#tag em{font-style:normal;color:#ffd36b}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="rays"></div>
+  <canvas id="back" width="1080" height="1920"></canvas>
+  <div id="shadow"></div>
+
+  <div id="coin" class="obj"><div class="disc" id="coinDisc"></div></div>
+
+  <div id="c0" class="obj card"></div>
+  <div id="c1" class="obj card"></div>
+  <div id="c2" class="obj card"></div>
+  <div id="c3" class="obj card"></div>
+
+  <div id="badge" class="obj"><div class="disc" id="badgeDisc"></div></div>
+  <div id="g0" class="obj gift"></div>
+  <div id="g1" class="obj gift"></div>
+
+  <div id="tag">Texnologiya <em>siz uchun</em></div>
+  <canvas id="front" width="1080" height="1920"></canvas>
+  <div id="cap"><p id="capP"></p></div>
+</div>
+
+<script>
+{
+const W = 1080, H = 1920;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+const eout = x => 1 - (1 - x) ** 3;
+const back = x => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const lerp = (a, b, x) => a + (b - a) * x;
+const tf = (el, s) => { el.style.transform = s; };
+
+/* deterministic random */
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ---------- coin (logo medallion) ---------- */
+function buildDisc(host, src, depth, faceHTML) {
+  let h = "";
+  for (let i = 1; i < depth; i += 2) h += `<div class="edge" style="transform:translateZ(${-i}px)"></div>`;
+  const face = src ? `<img src="${src}" alt="">` : faceHTML;
+  h += `<div class="face" style="transform:translateZ(1px)">${face}<div class="shine"></div></div>`;
+  h += `<div class="face" style="transform:translateZ(${-depth}px) rotateY(180deg)">${face}<div class="shine"></div></div>`;
+  host.innerHTML = h;
+}
+buildDisc($("coinDisc"), "logo.jpg", 44);
+buildDisc($("badgeDisc"), null, 40, `<span>%</span><small>YANGI YIL</small>`);
+
+/* ---------- products ---------- */
+const A = "#8f5cf0", B = "#3d1593";
+const SC = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+const PRODUCTS = [
+  ["Noutbuklar", `<svg viewBox="0 0 160 130">${SC("s0", "#b58cff", "#4a1aa8")}<rect x="30" y="14" width="100" height="70" rx="6" fill="#1f2229"/><rect x="35" y="19" width="90" height="60" rx="2" fill="url(#s0)"/><path d="M35 19h48L58 79H35z" fill="#fff" opacity=".14"/><path d="M14 86h132l-10 15H24z" fill="#c9ced6"/><path d="M14 86h132v3H14z" fill="#f0f2f5"/><rect x="66" y="91" width="28" height="3" rx="1.5" fill="#a3abb6"/></svg>`],
+  ["O‘yin kompyuterlari", `<svg viewBox="0 0 160 130">${SC("s1", "#b58cff", "#4a1aa8")}<rect x="30" y="10" width="64" height="108" rx="7" fill="#262a31"/><rect x="35" y="15" width="54" height="98" rx="3" fill="#15181d"/><rect x="35" y="15" width="54" height="98" rx="3" fill="url(#s1)" opacity=".28"/>${[38, 66, 94].map(y => `<circle cx="62" cy="${y}" r="11" fill="none" stroke="#c39bff" stroke-width="3.5"/><circle cx="62" cy="${y}" r="3.5" fill="#6d7480"/>`).join("")}<rect x="91" y="15" width="3" height="98" fill="#d7b6ff"/><rect x="100" y="38" width="44" height="34" rx="3" fill="#262a31"/><rect x="103" y="41" width="38" height="26" fill="url(#s1)"/><rect x="117" y="72" width="10" height="10" fill="#9aa2ad"/><rect x="108" y="82" width="28" height="4" rx="2" fill="#7d8590"/></svg>`],
+  ["Monitorlar", `<svg viewBox="0 0 160 130">${SC("s2", "#b58cff", "#4a1aa8")}<rect x="12" y="10" width="136" height="84" rx="6" fill="#1f2229"/><rect x="17" y="15" width="126" height="74" rx="2" fill="url(#s2)"/><path d="M17 15h66L50 89H17z" fill="#fff" opacity=".14"/><path d="M72 94h16l5 17H67z" fill="#9aa2ad"/><rect x="50" y="110" width="60" height="6" rx="3" fill="#7d8590"/></svg>`],
+  ["Ehtiyot qismlar", `<svg viewBox="0 0 160 130"><rect x="20" y="36" width="124" height="54" rx="7" fill="#23272e"/><rect x="20" y="36" width="124" height="7" rx="3" fill="#3a4049"/><rect x="12" y="32" width="10" height="66" rx="1" fill="#c3c9d1"/><rect x="40" y="90" width="76" height="9" fill="#d9b04a"/>${[55, 109].map(c => `<circle cx="${c}" cy="63" r="21" fill="#15181d"/><circle cx="${c}" cy="63" r="18" fill="none" stroke="#c39bff" stroke-width="2"/>${[0, 60, 120, 180, 240, 300].map(r => `<path d="M${c} 63l${(14 * Math.cos(r * Math.PI / 180)).toFixed(1)} ${(14 * Math.sin(r * Math.PI / 180)).toFixed(1)}" stroke="#4d5560" stroke-width="6" stroke-linecap="round"/>`).join("")}<circle cx="${c}" cy="63" r="6" fill="#c39bff"/>`).join("")}</svg>`]
+];
+PRODUCTS.forEach((p, i) => { $("c" + i).innerHTML = p[1] + `<b>${p[0]}</b>`; });
+const GIFT = (a, b, r) => `<svg viewBox="0 0 100 100" style="width:100%;height:100%;filter:drop-shadow(0 20px 16px rgba(0,0,0,.45))"><rect x="14" y="40" width="72" height="54" rx="4" fill="${a}"/><rect x="10" y="30" width="80" height="16" rx="3" fill="${b}"/><rect x="45" y="30" width="10" height="64" fill="${r}"/><path d="M50 30c-6-16-26-18-24-6 2 8 18 6 24 6zm0 0c6-16 26-18 24-6-2 8-18 6-24 6z" fill="${r}"/><rect x="14" y="46" width="72" height="5" fill="#000" opacity=".12"/></svg>`;
+$("g0").innerHTML = GIFT("#7b3fd6", "#9b62f2", "#ffd36b");
+$("g1").innerHTML = GIFT("#e9e3f5", "#ffffff", "#c0262d");
+
+/* ---------- particles ---------- */
+const flakes = Array.from({length: 150}, () => ({x: rnd() * W, y: rnd() * H, r: 2 + rnd() ** 2 * 9, v: 40 + rnd() * 90, w: rnd() * 6.28, front: rnd() < .25}));
+const bokeh = Array.from({length: 26}, () => ({x: rnd() * W, y: rnd() * H, r: 30 + rnd() * 90, c: rnd() < .5 ? "255,205,120" : "190,140,255", p: rnd() * 6.28, s: .2 + rnd() * .5}));
+const bulbs = Array.from({length: 22}, (_, i) => ({u: i / 21, p: rnd() * 6.28}));
+const orns = [{x: 150, len: 230, r: 58, c: ["#d9c4ff", "#7b3fd6", "#3a1286"], p: 0}, {x: 930, len: 300, r: 66, c: ["#fff3c8", "#e0a93a", "#8a5a0c"], p: 1.7}, {x: 820, len: 150, r: 42, c: ["#ffffff", "#c3c9d4", "#6f7887"], p: 3.1}, {x: 260, len: 120, r: 38, c: ["#ffe4ef", "#d63a5a", "#7a1028"], p: 4.4}];
+
+function drawBack(t) {
+  const g = $("back").getContext("2d");
+  g.clearRect(0, 0, W, H);
+  for (const b of bokeh) {
+    const a = .08 + .07 * Math.sin(t * b.s * 3 + b.p);
+    const gr = g.createRadialGradient(b.x, b.y + Math.sin(t * .4 + b.p) * 30, 0, b.x, b.y, b.r);
+    gr.addColorStop(0, `rgba(${b.c},${a})`); gr.addColorStop(1, `rgba(${b.c},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill();
+  }
+  for (const f of flakes) if (!f.front) flake(g, f, t, .55);
+}
+function flake(g, f, t, k) {
+  const y = (f.y + f.v * t) % (H + 40) - 20, x = f.x + Math.sin(t * .9 + f.w) * 24;
+  g.fillStyle = `rgba(255,255,255,${k * (.45 + f.r / 18)})`;
+  g.beginPath(); g.arc(x, y, f.r * (f.front ? 1.4 : 1), 0, 7); g.fill();
+}
+function drawFront(t) {
+  const g = $("front").getContext("2d");
+  g.clearRect(0, 0, W, H);
+  for (const f of flakes) if (f.front) flake(g, f, t, .9);
+  /* fairy-light string */
+  g.lineWidth = 3; g.strokeStyle = "rgba(40,20,60,.9)"; g.beginPath();
+  for (let i = 0; i <= 60; i++) { const u = i / 60, x = -20 + u * 1120, y = 70 + Math.sin(u * Math.PI) * 120 + Math.sin(u * 3 * Math.PI) * 18; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+  for (const b of bulbs) {
+    const x = -20 + b.u * 1120, y = 70 + Math.sin(b.u * Math.PI) * 120 + Math.sin(b.u * 3 * Math.PI) * 18 + 14;
+    const on = .55 + .45 * Math.sin(t * 4 + b.p);
+    const gr = g.createRadialGradient(x, y, 0, x, y, 46);
+    gr.addColorStop(0, `rgba(255,214,120,${.85 * on})`); gr.addColorStop(1, "rgba(255,214,120,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, 46, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,240,200,${.6 + .4 * on})`; g.beginPath(); g.ellipse(x, y, 8, 11, 0, 0, 7); g.fill();
+  }
+  /* hanging ornaments */
+  for (const o of orns) {
+    const sw = Math.sin(t * 1.3 + o.p) * .12, ex = o.x + Math.sin(sw) * o.len, ey = Math.cos(sw) * o.len;
+    g.strokeStyle = "rgba(255,230,180,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(o.x, 0); g.lineTo(ex, ey); g.stroke();
+    g.fillStyle = "#c9a44a"; g.fillRect(ex - 10, ey - 4, 20, 14);
+    const gr = g.createRadialGradient(ex - o.r * .35, ey + o.r * .55, o.r * .1, ex, ey + o.r, o.r);
+    gr.addColorStop(0, o.c[0]); gr.addColorStop(.5, o.c[1]); gr.addColorStop(1, o.c[2]);
+    g.fillStyle = gr; g.beginPath(); g.arc(ex, ey + o.r + 8, o.r, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(ex - o.r * .38, ey + o.r * .62, o.r * .18, o.r * .1, -.6, 0, 7); g.fill();
+  }
+  /* sparkles in discount scene */
+  const sp = prog(t, 9.9, 10.5) * (1 - prog(t, 12.8, 13.3));
+  if (sp > 0) for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996 + t * .8, rr = 300 + (i % 5) * 46, x = 540 + Math.cos(a) * rr, y = 860 + Math.sin(a) * rr * .9;
+    const s = (6 + (i % 4) * 5) * sp * (.5 + .5 * Math.sin(t * 6 + i));
+    g.fillStyle = "rgba(255,226,150,.95)"; g.beginPath();
+    g.moveTo(x, y - s * 2.2); g.lineTo(x + s * .5, y - s * .5); g.lineTo(x + s * 2.2, y); g.lineTo(x + s * .5, y + s * .5); g.lineTo(x, y + s * 2.2); g.lineTo(x - s * .5, y + s * .5); g.lineTo(x - s * 2.2, y); g.lineTo(x - s * .5, y - s * .5); g.fill();
+  }
+}
+
+/* ---------- captions (timed to the voiceover words) ---------- */
+const WORDS = [["DIBO",.165,.405],["computers",.485,1.125],["—",1.285,1.365],["ishonchli",1.445,1.845],["kompyuterlar",2.005,2.645],["manzili!",2.725,3.285],["Noutbuklar,",3.325,4.085],["o‘yin",4.165,4.405],["kompyuterlari,",4.485,5.205],["monitorlar",5.285,5.845],["va",5.925,6.085],["ehtiyot",6.165,6.485],["qismlar",6.525,7.045],["hammasi",7.125,7.685],["bir",7.765,7.845],["joyda,",7.965,8.365],["eng",8.405,8.645],["qulay",8.725,8.965],["narxlarda.",9.045,9.845],["Yangi",9.925,10.045],["yil",10.085,10.165],["munosabati",10.245,10.725],["bilan",10.765,10.965],["sizni",11.045,11.365],["maxsus",11.485,11.765],["chegirmalar",11.845,12.325],["kutmoqda!",12.405,13.085],["DIBO",13.125,13.445],["computers",13.525,14.325],["—",14.385,14.445],["texnologiya",14.505,15.205],["siz",15.285,15.445],["uchun.",15.525,16.005]];
+const GROUPS = [[0, 6], [6, 13], [13, 19], [19, 27], [27, 33]];
+function caption(t) {
+  let gi = GROUPS.findIndex(([a, b]) => t < WORDS[b - 1][2] + .12);
+  if (gi < 0) gi = GROUPS.length - 1;
+  const [a, b] = GROUPS[gi];
+  $("capP").innerHTML = WORDS.slice(a, b).map(w => `<span class="${t >= w[1] && t < w[2] + .05 ? "now" : t >= w[1] ? "on" : ""}">${w[0]}</span>`).join(" ");
+  const fadeIn = prog(t, WORDS[a][1] - .25, WORDS[a][1]);
+  $("cap").style.opacity = gi === 0 ? fadeIn : 1;
+}
+
+/* ---------- main timeline ---------- */
+window.render = function (t) {
+  drawBack(t); drawFront(t); caption(t);
+
+  /* coin */
+  const inP = eout(prog(t, 0, 2.9));
+  const upP = eio(prog(t, 3.05, 3.75));
+  const downP = eio(prog(t, 13.05, 14.1));
+  let cx = 540, cy = lerp(lerp(820, 300, upP), 820, downP);
+  let sc = lerp(lerp(1, .5, upP), 1, downP);
+  let z = lerp(-2600, 0, inP);
+  let ry = lerp(900, 0, inP) + Math.sin(t * 1.4) * 16 * (1 - upP + downP) + Math.sin(t * 2) * 10 * upP * (1 - downP) - 360 * downP;
+  let rx = Math.sin(t * 1.1) * 6;
+  const bob = Math.sin(t * 2.2) * 12;
+  const hide = prog(t, 9.75, 10.1) * (1 - prog(t, 12.9, 13.1));
+  sc *= 1 - hide * .999;
+  tf($("coin"), `translate3d(${cx}px,${cy + bob}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`);
+  $("coin").style.opacity = clamp(inP * 3) * (1 - hide);
+  document.querySelectorAll("#coin .shine").forEach(s => s.style.backgroundPosition = `${(ry * 1.3) % 260}% 0`);
+  const sh = $("shadow");
+  sh.style.left = cx + "px"; sh.style.top = (cy + 340 * sc + 30) + "px";
+  sh.style.opacity = clamp(inP * 1.4) * (1 - hide) * (1 - upP * .7 + downP * .7);
+  sh.style.transform = `scale(${sc * (1 - bob / 160)})`;
+
+  /* products: pop in on their spoken word, leave before discount scene */
+  const pos = [[300, 800], [780, 800], [300, 1290], [780, 1290]];
+  const starts = [3.325, 4.165, 5.285, 6.165];
+  const out = eio(prog(t, 9.6, 10.15));
+  const all = prog(t, 7.1, 9.6);
+  for (let i = 0; i < 4; i++) {
+    const p = back(clamp((t - starts[i] + .15) / .55));
+    const vis = clamp((t - starts[i] + .15) / .2);
+    const idle = Math.sin(t * 1.6 + i) * 9 + (all > 0 ? Math.sin(all * Math.PI) * 14 * (i % 2 ? -1 : 1) : 0);
+    const [x, y] = pos[i];
+    const ox = lerp(x, 540, out), oy = lerp(y, 1000, out);
+    tf($("c" + i), `translate3d(${ox}px,${oy + Math.sin(t * 2 + i) * 8}px,${lerp(0, -900, out)}px) rotateY(${lerp(80, 0, clamp(p)) + idle}deg) rotateX(${6 + Math.sin(t * 1.3 + i) * 4}deg) scale(${Math.max(.001, p * (1 - out * .6))})`);
+    $("c" + i).style.opacity = vis * (1 - out);
+  }
+
+  /* discount badge + gifts */
+  const bIn = back(clamp((t - 9.95) / .8)), bOut = eio(prog(t, 12.85, 13.2));
+  const bry = lerp(-540, 0, eout(prog(t, 9.95, 10.9))) + Math.sin(t * 1.8) * 18 + bOut * 540;
+  tf($("badge"), `translate3d(540px,${860 + Math.sin(t * 2.3) * 14}px,0) rotateY(${bry}deg) rotateX(${Math.sin(t * 1.2) * 6}deg) scale(${Math.max(.001, bIn * (1 - bOut))})`);
+  $("badge").style.opacity = clamp((t - 9.9) * 5) * (1 - bOut);
+  document.querySelectorAll("#badge .shine").forEach(s => s.style.backgroundPosition = `${(bry * 1.3) % 260}% 0`);
+  [[200, 1240, 10.25, -1], [880, 1240, 10.45, 1]].forEach(([x, y, s0, d], i) => {
+    const p = back(clamp((t - s0) / .6));
+    const hop = Math.abs(Math.sin((t - s0) * 3.2)) * 40 * clamp(t - s0);
+    tf($("g" + i), `translate3d(${x}px,${y - hop}px,60px) rotateZ(${d * (8 + Math.sin(t * 3) * 6)}deg) rotateY(${d * 20}deg) scale(${Math.max(.001, p * (1 - bOut))})`);
+    $("g" + i).style.opacity = clamp((t - s0) * 6) * (1 - bOut);
+  });
+
+  /* ending */
+  const endP = eout(prog(t, 14.4, 15.1));
+  $("rays").style.opacity = downP * .9;
+  $("rays").style.transform = `rotate(${t * 12}deg)`;
+  $("tag").style.opacity = endP;
+  $("tag").style.transform = `translateY(${(1 - endP) * 40}px)`;
+};
+
+const img = document.querySelector("#coin img");
+window.ready = new Promise(r => img.complete ? r() : img.onload = r).then(() => document.fonts.ready);
+window.render(0);
+}
+</script>
+</body>
+</html>

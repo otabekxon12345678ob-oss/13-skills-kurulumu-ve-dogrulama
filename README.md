@@ -65,12 +65,23 @@ Bu hali prototip:
 
 Haqiqiy ilova bo'lishi uchun BotFather'dan bot ochish, faylni HTTPS hostingga joylash va hamma e'lonlar saqlanadigan server bilan baza kerak.
 
-## DIBO computers reklamasi (ElevenLabs)
+## DIBO computers reklamasi
 
-Bu ish ElevenLabs hisobidagi "DIBO computers 3D reklama" loyihasida turadi, repozitoriyda uning fayllari yo'q.
+16 soniyalik vertikal (1080×1920) 3D uslubidagi reklama video. ElevenLabs faqat ovoz uchun ishlatilgan ("Ahmad Muhammadov" ovozi, `eleven_v4`). Video kod bilan, bepul yasalgan.
 
-- **Ovoz tayyor:** "Ahmad Muhammadov" ovozi, `eleven_v4` modeli, 16 soniya, 2 ta variant.
-- **Video yasalmagan:** Seedance 2.5, 9:16, 720p, 16 soniya; logo va 1-variant ovoz ulangan. Taxminan 22 400 kredit kerak, hisobda esa 21 368 kredit bor edi.
+| Fayl | Nima |
+|---|---|
+| `dibo-reklama/scene.html` | Animatsiya: 3D logo tangasi, mahsulotlar, chegirma belgisi, qor, chiroqlar, ovozga moslangan subtitrlar |
+| `dibo-reklama/render.js` | Sahnani kadrma-kadr suratga olib, ovoz va musiqa bilan MP4 yasaydi (Playwright + ffmpeg) |
+| `dibo-reklama/musiqa.py` | Yengil bayramona fon musiqasini yasaydi (numpy) |
+
+Logo (`logo.jpg`), ovoz (`ovoz.mp3`) va tayyor video repozitoriyga qo'yilmagan. Qayta yasash uchun ularni `dibo-reklama/` papkasiga qo'ying, keyin:
+
+```bash
+cd dibo-reklama
+python3 musiqa.py
+node render.js
+```
 
 Ovoz matni:
 
