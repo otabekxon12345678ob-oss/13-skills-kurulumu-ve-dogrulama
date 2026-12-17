@@ -1,0 +1,17 @@
+# O'rnatilgan skill nusxalari (skills-lock.json orqali qayta tiklanadi)
+.agents/
+.claude/skills/
+
+# Paketlar va yig'ish natijalari
+node_modules/
+dist/
+build/
+
+# Maxfiy fayllar
+.env
+.env.*
+*.pem
+*.key
+
+# Tizim fayllari
+.DS_Store
